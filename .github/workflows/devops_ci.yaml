@@ -3,6 +3,9 @@ on:
   push:
     branches: [features/devops_ci]
   workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
 jobs: 
   validate-vote :
     runs-on: ubuntu-latest
@@ -30,6 +33,7 @@ jobs:
         run: ruff format --check .
       - name: Unit tests
         run: python -m pytest unit_testcases/
+  
   validate-result :
     runs-on: ubuntu-latest
     defaults:
@@ -54,6 +58,7 @@ jobs:
 
       - name: Unit tests
         run: npm run test
+  
   validate-worker :
     runs-on: ubuntu-latest
     defaults:
@@ -80,8 +85,9 @@ jobs:
       - name: Unit tests
         run: dotnet test
 
-  build-iamges_smoke-tests:
+  build-images_smoke-tests_upload-artifacts:
     runs-on: ubuntu-latest
+    # needs: 
     steps:
       - name: checkout sourcecode
         uses: actions/checkout@v7
@@ -97,6 +103,23 @@ jobs:
 
       - name: Run smoke tests
         run: bash scripts/smoke-test.sh
+      
+      - name: Save images as tar archive
+        run: |
+          mkdir -p /tmp/docker_images
+          docker save \
+            vote-app/vote:dev \
+            vote-app/result:dev \
+            vote-app/worker:dev \
+            -o /tmp/docker_images/vote_app_docker_images.tar
+          ls -lh /tmp/docker_images/vote_app_docker_images.tar
+      
+      - name: Upload Docker image artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: voter-app-images-tar
+          path: /tmp/docker_images/vote_app_docker_images.tar
+          retention-days: 1
 
       - name: Show container logs on failure
         if: failure()
@@ -105,3 +128,46 @@ jobs:
       - name: Stop test environment
         if: always()
         run: docker compose down -v --remove-orphans
+
+  upload_images_to_repository: 
+    runs-on: ubuntu-latest
+    needs: build-images_smoke-tests_upload-artifacts
+    steps:
+      - name: Download Docker image artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: voter-app-images-tar
+          path: /tmp/docker_images
+
+      - name: Load all images into Docker
+        run: |
+          docker load -i /tmp/images/vote_app_docker_images.tar
+          docker image ls
+          
+      - name: Verify loaded images
+        run: |
+          docker image inspect vote-app/vote:dev --format '{{.RepoTags}}'
+          docker image inspect vote-app/result:dev --format '{{.RepoTags}}'
+          docker image inspect vote-app/worker:dev --format '{{.RepoTags}}'
+      
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag images and upload to repository
+        env:
+          OWNER_LOWER: ${{ github.repository_owner }}
+        run: |
+          OWNER=$(echo "$OWNER_LOWER" | tr '[:upper:]' '[:lower:]')
+          TAG=${{ github.sha }}
+
+          docker tag vote-app/vote:dev "ghcr.io/$OWNER/vote:$TAG"
+          docker tag vote-app/result:dev "ghcr.io/$OWNER/result:$TAG"
+          docker tag vote-app/worker:dev "ghcr.io/$OWNER/worker:$TAG"
+
+          docker push "ghcr.io/$OWNER/vote:$TAG"
+          docker push "ghcr.io/$OWNER/result:$TAG"
+          docker push "ghcr.io/$OWNER/worker:$TAG"
