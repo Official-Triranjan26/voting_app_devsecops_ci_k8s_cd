@@ -141,7 +141,7 @@ jobs:
 
       - name: Load all images into Docker
         run: |
-          docker load -i /tmp/images/vote_app_docker_images.tar
+          docker load -i /tmp/docker_images/vote_app_docker_images.tar
           docker image ls
           
       - name: Verify loaded images
