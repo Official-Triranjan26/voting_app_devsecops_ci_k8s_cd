@@ -1,0 +1,87 @@
+-----------------------------------------------------------------------------
+1.Configure your kind cluster to expose HTTP traffic from your Windows host.
+-----------------------------------------------------------------------------
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+
+
+kind create cluster \
+  --name voting-cluster \
+  --config kind-config.yaml
+
+-----------------------------------------------------------------------------
+2.Install the NGINX Ingress Controller inside the cluster.
+-----------------------------------------------------------------------------
+kubectl apply -f \
+  https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
+
+start the controller in namespace ingress-nginx
+kubectl wait \
+  --namespace ingress-nginx \
+  --for=condition=Ready pod \
+  --selector=app.kubernetes.io/component=controller \
+  --timeout=180s
+
+-----------------------------------------------------------------------------
+3.Deploy your Voting App using Kubernetes Services.
+-----------------------------------------------------------------------------
+
+
+-----------------------------------------------------------------------------
+4.Create an Ingress resource to route traffic to the appropriate Service.
+-----------------------------------------------------------------------------
+create the ingress resource in the same namespace where the services are created in the cluster 
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: voting-ingress
+
+spec:
+  ingressClassName: nginx
+
+  rules:
+    - host: vote.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vote-service
+                port:
+                  number: 80
+
+    - host: result.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: result-service
+                port:
+                  number: 80
+
+kubectl apply -f voting-ingress.yaml
+
+-----------------------------------------------------------------------------
+5.Access the application from your Windows browser using http://localhost.
+-----------------------------------------------------------------------------
+Open your Windows browser:
+- http://vote.localhost
+- http://result.localhost
