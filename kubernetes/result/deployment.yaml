@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: result-deployment
+  namespace: vote-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: result
+  template:
+    metadata:
+      name: result
+      namespace: vote-app
+      labels:
+        app: result
+    spec:
+      containers:
+      - name: result-container
+        image: ghcr.io/official-triranjan26/result:4fa5b418dbf32c533ab34990f5f9aa0e5168eac9
+        ports:
+          - containerPort: 80

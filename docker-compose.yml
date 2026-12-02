@@ -7,7 +7,7 @@ services:
     image: vote-app/vote:dev
     build: 
       context: ./vote
-      target: dev
+      target: final
     depends_on:
       redis:
         condition: service_healthy

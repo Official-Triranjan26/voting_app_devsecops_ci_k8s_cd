@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-config
+  namespace: vote-app
+data:
+  redis.sh: |
+    #!/bin/sh
+    set -e
+    redis-cli ping | grep -q PONG

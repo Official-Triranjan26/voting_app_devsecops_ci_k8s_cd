@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker-deployment
+  namespace: vote-app
+spec:
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      name: worker
+      namespace: vote-app
+      labels:
+        app: worker
+    spec:
+      containers:
+      - name: worker-container
+        image: ghcr.io/official-triranjan26/worker:4fa5b418dbf32c533ab34990f5f9aa0e5168eac9

@@ -4,7 +4,7 @@ metadata:
   name: postgress-statefulset
   namespace: vote-app
 spec:
-  serviceName: postgress-service
+  serviceName: db
   replicas: 1
   selector:
     matchLabels:

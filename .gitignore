@@ -4,4 +4,6 @@ bin/
 obj/
 .vs/
 node_modules/
+kubernetes/postgress/secret.yaml
+kubernetes/pods
 AGENTS.md
