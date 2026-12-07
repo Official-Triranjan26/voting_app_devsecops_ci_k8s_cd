@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgress-statefulset
+  namespace: vote-app
+spec:
+  serviceName: db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgress
+  template:
+    metadata:
+      labels:
+        app: postgress
+    spec:
+      containers:
+      - name: postgress-container
+        image: postgres:15-alpine
+        ports:
+        - containerPort: 5432
+          name: postgres
+        env:
+          - name: PGDATA
+            value: /var/lib/postgresql/data/pgdata
+        envFrom:
+          - secretRef:
+              name: postgress-secret
+        volumeMounts:
+          - name: postgress-db-data
+            mountPath: /var/lib/postgresql/data
+          - name: healthchecks
+            mountPath: /healthchecks/postgres.sh
+            subPath: postgres.sh
+            readOnly: true
+        readinessProbe:
+          exec:
+            command: ["/bin/sh", "/healthchecks/postgres.sh"]
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 6
+        livenessProbe:
+          exec:
+            command: ["/bin/sh", "/healthchecks/postgres.sh"]
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 5
+        resources:
+          requests:
+            cpu: "100m"        # 0.1 of a vCPU (100 millicores)
+            memory: "128Mi"    # 128 Mebibytes of RAM
+          limits:
+            cpu: "250m"        # Max 0.25 of a vCPU (throttled above this)
+            memory: "256Mi"    # Max 256 MiB of RAM (OOMKilled above this)
+      volumes:
+        - name: postgress-db-data
+          persistentVolumeClaim:
+            claimName: postgress-pvc
+        - name: healthchecks
+          configMap:
+            name: postgress-config
+            defaultMode: 0755

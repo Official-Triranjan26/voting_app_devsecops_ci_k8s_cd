@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgress-config
+  namespace: vote-app
+data:
+  postgres.sh: |
+    #!/bin/sh
+    set -e
+    pg_isready -U "$POSTGRES_USER"
