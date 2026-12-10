@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote-deployment
+  namespace: vote-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vote
+  template:
+    metadata:
+      name: vote
+      namespace: vote-app
+      labels:
+        app: vote
+    spec:
+      containers:
+      - name: vote-container
+        # image: ghcr.io/official-triranjan26/vote:4fa5b418dbf32c533ab34990f5f9aa0e5168ead0
+        image: 247333588188.dkr.ecr.ap-south-1.amazonaws.com/vote-app/vote:4fa5b418dbf32c533ab34990f5f9aa0e5168ead0
+        ports:
+          - containerPort: 80
+        resources:
+          requests:
+            cpu: "100m"        # 0.1 of a vCPU (100 millicores)
+            memory: "128Mi"    # 128 Mebibytes of RAM
+          limits:
+            cpu: "250m"        # Max 0.25 of a vCPU (throttled above this)
+            memory: "256Mi"    # Max 256 MiB of RAM (OOMKilled above this)

@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker-deployment
+  namespace: vote-app
+spec:
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      name: worker
+      namespace: vote-app
+      labels:
+        app: worker
+    spec:
+      containers:
+      - name: worker-container
+        # image: ghcr.io/official-triranjan26/worker:4fa5b418dbf32c533ab34990f5f9aa0e5168eac9
+        image: 247333588188.dkr.ecr.ap-south-1.amazonaws.com/vote-app/worker:4fa5b418dbf32c533ab34990f5f9aa0e5168eac9
+        resources:
+          requests:
+            cpu: "100m"        # 0.1 of a vCPU (100 millicores)
+            memory: "128Mi"    # 128 Mebibytes of RAM
+          limits:
+            cpu: "250m"        # Max 0.25 of a vCPU (throttled above this)
+            memory: "256Mi"    # Max 256 MiB of RAM (OOMKilled above this)

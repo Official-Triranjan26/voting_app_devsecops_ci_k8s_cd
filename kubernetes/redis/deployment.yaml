@@ -38,6 +38,13 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 3
             failureThreshold: 3
+          resources:
+            requests:
+              cpu: "100m"        # 0.1 of a vCPU (100 millicores)
+              memory: "128Mi"    # 128 Mebibytes of RAM
+            limits:
+              cpu: "250m"        # Max 0.25 of a vCPU (throttled above this)
+              memory: "256Mi"    # Max 256 MiB of RAM (OOMKilled above this)
       volumes:
         - name: healthchecks
           configMap:

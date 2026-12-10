@@ -20,3 +20,10 @@ spec:
         image: ghcr.io/official-triranjan26/result:4fa5b418dbf32c533ab34990f5f9aa0e5168eac9
         ports:
           - containerPort: 80
+        resources:
+          requests:
+            cpu: "100m"        # 0.1 of a vCPU (100 millicores)
+            memory: "128Mi"    # 128 Mebibytes of RAM
+          limits:
+            cpu: "250m"        # Max 0.25 of a vCPU (throttled above this)
+            memory: "256Mi"    # Max 256 MiB of RAM (OOMKilled above this)
