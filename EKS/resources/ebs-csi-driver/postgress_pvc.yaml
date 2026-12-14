@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgress-pvc
+  namespace: vote-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # storageClassName: manual
+  # volumeName: postgress-pv // not neeed in dynamic provisioning
+  ## Setting volumeName tells Kubernetes to bind the PersistentVolumeClaim (PVC) to a specific, pre-existing PersistentVolume (PV) by name—which is static provisioning, not dynamic provisioning
+  storageClassName: ebs-gp3
+  resources:
+    requests:
+      storage: 1Gi
