@@ -4,7 +4,9 @@ var express = require('express'),
     cookieParser = require('cookie-parser'),
     app = express(),
     server = require('http').Server(app),
+    path = require('path'),
     io = require('socket.io')(server);
+var collectVotesFromResult = require('./votes').collectVotesFromResult;
 
 var port = process.env.PORT || 4000;
 
@@ -24,7 +26,7 @@ var pool = new Pool({
 async.retry(
   {times: 1000, interval: 1000},
   function(callback) {
-    pool.connect(function(err, client, done) {
+    pool.connect(function(err, client) {
       if (err) {
         console.error("Waiting for db");
       }
@@ -51,16 +53,6 @@ function getVotes(client) {
 
     setTimeout(function() {getVotes(client) }, 1000);
   });
-}
-
-function collectVotesFromResult(result) {
-  var votes = {a: 0, b: 0};
-
-  result.rows.forEach(function (row) {
-    votes[row.vote] = parseInt(row.count);
-  });
-
-  return votes;
 }
 
 app.use(cookieParser());
