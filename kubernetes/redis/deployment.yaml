@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis-deploymnet
+  namespace: vote-app
+spec:
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      name: redis-app
+      namespace: vote-app
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis-container
+          image: redis:alpine
+          ports:
+            - containerPort: 6379
+          volumeMounts:
+            - name: healthchecks
+              mountPath: /healthchecks/redis.sh
+              subPath: redis.sh
+              readOnly: true
+          readinessProbe:
+            exec:
+              command: ["/bin/sh", "/healthchecks/redis.sh"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command: ["/bin/sh", "/healthchecks/redis.sh"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+        - name: healthchecks
+          configMap:
+            name: redis-config
+            defaultMode: 0755
+
