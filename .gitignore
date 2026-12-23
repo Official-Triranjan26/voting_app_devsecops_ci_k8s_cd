@@ -5,5 +5,7 @@ obj/
 .vs/
 node_modules/
 kubernetes/postgress/secret.yaml
+kubernetes/resources/postgress_secret.yaml
+kubernetes/test
 kubernetes/pods
 AGENTS.md

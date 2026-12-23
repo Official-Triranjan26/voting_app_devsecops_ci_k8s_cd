@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgress-network-policy
+  namespace: vote-app
+spec:
+  podSelector:
+    matchLabels:
+      app: postgress
+  policyTypes:
+    - Ingress 
+    - Egress  # block outgoing traffic
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: worker
+      ports:
+        - protocol: TCP
+          port: 5432
+    - from:
+        - podSelector:
+            matchLabels:
+              app: result
+      ports:
+        - protocol: TCP
+          port: 5432
+  egress: []  # block outgoing traffic
